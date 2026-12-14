@@ -30,6 +30,16 @@ def block(config, block_type, name):
 
 
 class TestModuleContract(TestCase):
+    def test_vpc_name_defaults_to_deploy_id_and_accepts_an_override(self):
+        network = load_hcl("network.tf")
+        vpc = resource(network, '"google_compute_network"', '"vpc_network"')
+
+        self.assertEqual(vpc["name"], "${local.vpc_name}")
+        self.assertEqual(
+            network["locals"][0]["vpc_name"],
+            "${coalesce(var.network.name_override, var.deploy_id)}",
+        )
+
     def test_gcnv_range_is_automatically_allocated(self):
         address = resource(
             load_hcl("network.tf"),
