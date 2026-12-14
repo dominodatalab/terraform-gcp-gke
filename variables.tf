@@ -47,7 +47,7 @@ variable "namespaces" {
 variable "network" {
   description = <<EOF
     network = {
-      name_override = Name for the VPC network. Defaults to deploy_id. Filestore permanently uses one of 49 internal networks per project for each distinct VPC network name, so test harnesses that create and destroy many deployments should draw this from a small, fixed set of names.
+      name_override = VPC network name. Defaults to deploy_id. Use a fixed set of names in test projects: Filestore never frees a name's slot (49 per project).
     }
   EOF
 

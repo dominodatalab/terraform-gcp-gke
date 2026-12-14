@@ -1,7 +1,5 @@
 locals {
-  # Filestore permanently uses one of 49 internal networks per project for each
-  # distinct VPC network name it is attached to, even after the network is deleted.
-  # name_override lets test harnesses draw names from a small, fixed set.
+  # Filestore never frees a VPC name's slot (49 per project); test projects reuse a fixed set.
   vpc_name = coalesce(var.network.name_override, var.deploy_id)
 }
 

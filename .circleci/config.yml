@@ -5,8 +5,7 @@ parameters:
     default: "1.17.0"
     type: string
   vpc_name_pool_size:
-    # Filestore permanently uses one of 49 internal networks per project for each
-    # distinct VPC network name (PLAT-10076). test-deploy reuses this many names.
+    # VPC names test-deploy reuses (Filestore 49 network limit, PLAT-10076).
     default: 4
     type: integer
 
@@ -139,11 +138,8 @@ jobs:
           name: Use a pooled VPC network name
           working_directory: tests
           command: |
-            # deploy_id stays unique (KMS key rings can't be deleted, so it can't be reused).
-            # Only the VPC network name is drawn from a fixed pool. Two pipelines that share
-            # a pool name and overlap fail fast on VPC creation; neither touches the other's network.
-            # test-upgrade keeps the deploy_id name: its first apply uses the last release,
-            # and renaming the network mid-test would force a replacement.
+            # deploy_id stays unique: KMS key rings can't be deleted.
+            # Overlapping pipelines that share a name fail on VPC creation.
             vpc_name="ci-vpc-$(( << pipeline.number >> % << pipeline.parameters.vpc_name_pool_size >> ))"
             echo "VPC network name: ${vpc_name}"
             printf '{"module": {"gke": {"network": {"name_override": "%s"}}}}\n' "${vpc_name}" > network_override.tf.json
