@@ -1,5 +1,10 @@
+locals {
+  # Filestore never frees a VPC name's slot (49 per project); test projects reuse a fixed set.
+  vpc_name = coalesce(var.network.name_override, var.deploy_id)
+}
+
 resource "google_compute_network" "vpc_network" {
-  name = var.deploy_id
+  name = local.vpc_name
 
   # This helps lowers our subnet quota utilization
   auto_create_subnetworks = false

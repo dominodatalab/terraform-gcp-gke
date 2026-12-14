@@ -44,6 +44,25 @@ variable "namespaces" {
   description = "Namespace that are used for generating the service account bindings"
 }
 
+variable "network" {
+  description = <<EOF
+    network = {
+      name_override = VPC network name. Defaults to deploy_id. Use a fixed set of names in test projects: Filestore never frees a name's slot (49 per project).
+    }
+  EOF
+
+  type = object({
+    name_override = optional(string)
+  })
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = var.network.name_override == null || can(regex("^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$", var.network.name_override))
+    error_message = "network.name_override must be 1 to 63 lowercase letters, digits or hyphens, start with a letter, and not end with a hyphen."
+  }
+}
+
 variable "allowed_ssh_ranges" {
   type        = list(string)
   default     = ["35.235.240.0/20"]

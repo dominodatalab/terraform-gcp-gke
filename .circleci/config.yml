@@ -4,6 +4,10 @@ parameters:
   terraform_version:
     default: "1.17.0"
     type: string
+  vpc_name_pool_size:
+    # VPC names test-deploy reuses (Filestore 49 network limit, PLAT-10076).
+    default: 4
+    type: integer
 
 orbs:
   terraform: circleci/terraform@3.7.0
@@ -130,6 +134,15 @@ jobs:
       - install_prereqs
       - install_tf
       - set_env_vars
+      - run:
+          name: Use a pooled VPC network name
+          working_directory: tests
+          command: |
+            # deploy_id stays unique: KMS key rings can't be deleted.
+            # Overlapping pipelines that share a name fail on VPC creation.
+            vpc_name="ci-vpc-$(( << pipeline.number >> % << pipeline.parameters.vpc_name_pool_size >> ))"
+            echo "VPC network name: ${vpc_name}"
+            printf '{"module": {"gke": {"network": {"name_override": "%s"}}}}\n' "${vpc_name}" > network_override.tf.json
       - tf_init_apply
       - run:
           name: Check drift
